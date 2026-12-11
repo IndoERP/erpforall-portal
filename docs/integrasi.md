@@ -58,6 +58,8 @@ mv -Tf "$portal_root/current.$release" "$portal_root/current"
 
 Jalankan satu aktivasi pada satu waktu. Simpan aset Next.js dan bundle tiket ber-hash di `shared` selama tab dan versi rollback masih memerlukannya. Aset ini memakai cache satu tahun. Shell HTML statis tidak berisi data pengguna. Browser merevalidasi ETag-nya dan menerima 304 jika halaman masih sama. Gunakan kembali direktori rilis yang sudah tersimpan saat rollback. File `deploy/nginx/static.conf` melayani halaman 404 portal untuk alamat halaman yang tidak dikenal.
 
+Konfigurasi statis mengompresi HTML, CSS, JavaScript dan SVG berukuran minimal 1 KiB bila browser menerima gzip. Pastikan konfigurasi `http` memuat tabel `mime.types` distribusi agar JavaScript, CSS dan gambar dikirim dengan tipe yang sesuai. Jika ada CDN atau reverse proxy, teruskan `Vary: Accept-Encoding` dan kebijakan cache dari Nginx hingga ke browser. Periksa dari hostname publik dengan `curl -sSI -H 'Accept-Encoding: gzip' <URL-chunk-JS>`. Respons untuk chunk di atas ambang kompresi menyertakan `Content-Encoding: gzip`, `Vary: Accept-Encoding` dan `Cache-Control: public, max-age=31536000, immutable`.
+
 Di blok **http** Nginx yang sudah ada:
 
 ```nginx

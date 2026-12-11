@@ -1,4 +1,5 @@
 """Exercise the shipped Nginx snippets using two static releases and a local stub ERP."""
+import gzip
 import http.client
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import os
@@ -51,7 +52,10 @@ class CacheContract(unittest.TestCase):
             (published / "404.html").write_text("missing page")
             static = root / "shared/portal/_next/static"
             static.mkdir(parents=True)
-            (static / "build.js").write_text("next")
+            script = b"/* Public portal bundle */\n" * 300
+            (static / "build.js").write_bytes(script)
+            image = b"fixture" * 400
+            (static / "hero.avif").write_bytes(image)
             scripts = root / "shared/portal/assets"
             scripts.mkdir()
             for name in ("tickets-ABCDEFG2.js", "tickets-BCDEFG23.js", "tickets.js"):
@@ -61,7 +65,8 @@ class CacheContract(unittest.TestCase):
                 port = address.getsockname()[1]
             host = f"127.0.0.1:{backend.server_port}"
             for source in NGINX.glob("*.conf"):
-                data = source.read_text().replace("/srv/erpforall-portal", str(root)).replace("127.0.0.1:8765", host)
+                data = source.read_text().replace("/srv/erpforall-portal", str(root))
+                data = data.replace("/etc/nginx/erpforall-portal", str(root)).replace("127.0.0.1:8765", host)
                 (root / source.name).write_text(data)
             conf = root / "nginx.conf"
             conf.write_text(f"""
@@ -70,6 +75,7 @@ class CacheContract(unittest.TestCase):
                 events {{}}
                 http {{
                     access_log off;
+                    types {{ text/html html; application/javascript js; image/avif avif; }}
                     client_body_temp_path {root}/client;
                     proxy_temp_path {root}/proxy;
                     include {root}/routes.conf;
@@ -110,6 +116,17 @@ class CacheContract(unittest.TestCase):
                     status, cached, body = request("/portal/", headers=conditional)
                     self.assertEqual((status, cached["Cache-Control"], body), (304, "no-cache", b""))
                 previous = headers["ETag"]
+                bundle = "/portal/_next/static/build.js"
+                compressed = {"Accept-Encoding": "gzip", "Via": "1.1 edge.example"}
+                status, headers, body = request(bundle, headers=compressed)
+                self.assertEqual((status, headers["Content-Encoding"], gzip.decompress(body)), (200, "gzip", script))
+                self.assertIn("accept-encoding", headers["Vary"].lower())
+                self.assertLess(len(body), len(script))
+                status, headers, body = request(bundle, headers={"Accept-Encoding": "identity"})
+                self.assertEqual((status, headers["Content-Encoding"], body), (200, None, script))
+                self.assertIn("accept-encoding", headers["Vary"].lower())
+                status, headers, body = request("/portal/_next/static/hero.avif", headers=compressed)
+                self.assertEqual((status, headers["Content-Encoding"], body), (200, None, image))
                 modified = int(index.stat().st_mtime) - 2
                 index.write_text("other page")
                 os.utime(index, (modified, modified))
