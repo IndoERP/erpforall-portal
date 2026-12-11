@@ -1,9 +1,14 @@
+import Head from "next/head";
 import Script from "next/script";
+import ticketBundle from "../components/ticket-bundle.json";
 import { base, Crumb, Layout } from "../components/layout";
+
+const bundle = base + "/assets/" + ticketBundle;
 
 export default function Tiket() {
   return (
     <Layout title="Tiket dukungan">
+      <Head><link rel="modulepreload" href={bundle} /></Head>
       <div className="wrap inner-page">
         <Crumb name="Tiket dukungan" />
         <header className="page-title">
@@ -45,7 +50,7 @@ export default function Tiket() {
           </p>
         </noscript>
         <Script
-          src={base + "/assets/tickets.js"}
+          src={bundle}
           type="module"
           strategy="afterInteractive"
         />

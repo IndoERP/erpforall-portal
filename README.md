@@ -40,6 +40,8 @@ Buka [portal lokal](http://localhost:3000/portal/). Beranda, panduan dukungan, d
 npm ci
 NEXT_TELEMETRY_DISABLED=1 npm run build
 CHROME_BIN=/usr/bin/google-chrome npm run smoke
+# Dengan Nginx terpasang di Linux, uji header HTTP, 304, bundle lintas rilis dan isolasi sesi.
+python3 tests/test_nginx_cache.py
 ```
 
 Sesuaikan `CHROME_BIN` ke executable Chrome atau Chromium setempat. Smoke menyalakan server loopback dan browser headless untuk menguji ekspor sebenarnya pada desktop dan ponsel. Gateway disimulasikan untuk menguji login yang dibutuhkan, delapan operasi tiket, kondisi lambat/gagal, lamaran dengan CV, dan pengiriman ulang. Artefak produksi ada di `out/`. Produksi hanya membutuhkan server statis untuk bagian frontend.
@@ -69,3 +71,10 @@ Palet dan tipografi ada di [styles/portal.css](styles/portal.css), navigasi di [
 ## Lisensi
 
 Tersedia menurut pilihan Anda di bawah [MIT](LICENSE-MIT) atau [Apache-2.0](LICENSE-APACHE). Dependensi pihak ketiga menggunakan lisensi masing-masing. Laporkan masalah dengan contoh sintetis di [GitHub Issues](https://github.com/IndoERP/erpforall-portal/issues).
+
+
+## Cache portal
+
+HTML publik menyimpan validator untuk kunjungan ulang. Aset Next.js dan bundle tiket dengan nama ber-hash dapat digunakan dari cache browser hingga satu tahun. Data tiket, lampiran, katalog lowongan dan kiriman formulir menggunakan `no-store`. [Konfigurasi dan aktivasi Nginx](docs/integrasi.md#2-pasang-frontend-dan-gateway-tiket)
+
+Pada ekspor contoh dengan Chromium desktop, Nginx dan gzip di loopback, pembukaan beranda dengan cache kosong turun dari 23 menjadi 12 permintaan dan dari 164.090 menjadi 150.575 byte isi respons setelah prefetch navigasi dibatasi. Pembukaan ulang memvalidasi HTML dengan satu respons 304 pada kedua versi. Pengambilan kedua bundle tiket dalam sesi browser yang sama turun dari satu permintaan 304 menjadi nol permintaan jaringan.

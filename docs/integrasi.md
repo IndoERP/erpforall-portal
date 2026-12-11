@@ -36,16 +36,27 @@ Pada mesin build, jalankan `npm ci`, `npm run build` dan `npm run smoke` seperti
 set -eu
 release=$(git rev-parse --verify HEAD)
 portal_root=/srv/erpforall-portal
-install -d -m 0755 "$portal_root/releases/$release/portal" "$portal_root/shared/portal/_next/static"
+install -d -m 0755 "$portal_root/releases" "$portal_root/shared/portal/_next/static" "$portal_root/shared/portal/assets"
+mkdir -m 0755 "$portal_root/releases/$release"
+install -d -m 0755 "$portal_root/releases/$release/portal"
 rsync -a --chmod=D755,F644 out/ "$portal_root/releases/$release/portal/"
 rsync -a --ignore-existing --chmod=D755,F644 out/_next/static/ "$portal_root/shared/portal/_next/static/"
+rsync -a --ignore-existing --chmod=F644 out/assets/tickets-*.js "$portal_root/shared/portal/assets/"
+# Pertahankan bundle yang dirujuk HTML lama saat beralih dari rilis tanpa fingerprint.
+if [ -f "$portal_root/current/portal/assets/tickets.js" ]; then
+  install -m 0644 "$portal_root/current/portal/assets/tickets.js" "$portal_root/shared/portal/assets/tickets.js"
+fi
 install -d /etc/nginx/erpforall-portal
 install -m 0644 deploy/nginx/*.conf /etc/nginx/erpforall-portal/
+# Nginx membentuk ETag file statis dari ukuran dan detik modifikasi.
+# Aktivasi serial dengan detik publikasi berbeda menjaga validator HTML antarversi.
+sleep 1
+find "$portal_root/releases/$release/portal" -name '*.html' -type f -exec touch -m -d "@$(date +%s)" {} +
 ln -s "$portal_root/releases/$release" "$portal_root/current.$release"
 mv -Tf "$portal_root/current.$release" "$portal_root/current"
 ```
 
-Jalankan satu aktivasi pada satu waktu. Direktori `shared` mempertahankan aset Next.js yang diminta tab dari rilis sebelumnya. HTML dan bundle Svelte `assets/tickets.js` harus direvalidasi. File `deploy/nginx/static.conf` melayani halaman 404 portal untuk alamat halaman yang tidak dikenal.
+Jalankan satu aktivasi pada satu waktu. Simpan aset Next.js dan bundle tiket ber-hash di `shared` selama tab dan versi rollback masih memerlukannya. Aset ini memakai cache satu tahun. Shell HTML statis tidak berisi data pengguna. Browser merevalidasi ETag-nya dan menerima 304 jika halaman masih sama. Gunakan kembali direktori rilis yang sudah tersimpan saat rollback. File `deploy/nginx/static.conf` melayani halaman 404 portal untuk alamat halaman yang tidak dikenal.
 
 Di blok **http** Nginx yang sudah ada:
 
@@ -60,7 +71,7 @@ include /etc/nginx/erpforall-portal/static.conf;
 include /etc/nginx/erpforall-portal/api.conf;
 ```
 
-Gunakan `include` sekali per konteks. Pertahankan konfigurasi upstream `/erp/`. Karena gateway tiket melakukan *internal rewrite* ke lokasi ERP tersebut, atur `proxy_cache off` dan `Cache-Control: no-store` pada respons RPC di lokasi akhir jika upstream belum mengirimkannya. Bagian jawaban privat termasuk lampiran memerlukan kebijakan cache yang sama. Jalankan `nginx -t && systemctl reload nginx`. Untuk pemasangan minimal tiket, ini sudah cukup. Halaman karier menggunakan konfigurasi berikut.
+Gunakan `include` sekali per konteks. Pertahankan konfigurasi upstream `/erp/`. Perhatikan lokasi akhir setelah *internal rewrite*. Sertakan `include /etc/nginx/erpforall-portal/rpc-cache.conf;` di lokasi RPC `/erp/json/2/` yang meneruskan panggilan ke ERP. Jika memakai proxy umum, terapkan aturan tersebut pada lokasi data ERP yang sesuai dengan konfigurasi host. Pertahankan header keamanan lain yang sebelumnya diwarisi lokasi tersebut oleh Nginx. Konfirmasi lewat permintaan aktual bahwa hasil sukses maupun gagal memiliki `Cache-Control: private, no-store`. Bagian jawaban privat termasuk lampiran memerlukan kebijakan cache yang sama. Jalankan `nginx -t && systemctl reload nginx`. Untuk pemasangan minimal tiket, ini sudah cukup. Halaman karier menggunakan konfigurasi berikut.
 
 ## 3. Tampilkan lowongan yang dipublikasikan
 

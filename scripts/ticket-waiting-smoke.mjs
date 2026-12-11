@@ -17,7 +17,7 @@ export async function ticketWaitingSmoke(browser, origin) {
     });
     let holdBundle;
     const bundleReady = new Promise(resolve => { holdBundle = resolve; });
-    await page.route("**/assets/tickets.js", route => holdBundle(route));
+    await page.route(/\/assets\/tickets-[A-Z0-9]{8}\.js$/, route => holdBundle(route));
     await page.goto(origin + "/portal/tiket/", { waitUntil: "commit" });
     const placeholder = page.locator("[data-ticket-placeholder]");
     await placeholder.waitFor();

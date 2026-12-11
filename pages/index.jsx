@@ -16,7 +16,7 @@ export default function Home() {
           <h2 id="services-title">Pilih layanan</h2>
           <div className="service-grid">
             {sections.map(({route, name, icon, text}) => (
-              <Link key={route} href={route} className="service">
+              <Link prefetch={false} key={route} href={route} className="service">
                 <span className="card-top">
                   <span className="icon-box"><Icon name={icon} /></span>
                   <span className="round-arrow"><Icon name="arrow" size={16} /></span>

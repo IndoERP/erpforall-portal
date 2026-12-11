@@ -56,7 +56,7 @@ export function Button({ href, children, icon = "arrow", secondary = false }) {
   const local = href.startsWith(base + "/");
   const Anchor = local ? Link : "a";
   return (
-    <Anchor className={"button" + (secondary ? " secondary" : "")} href={local ? href.slice(base.length) : href}>
+    <Anchor prefetch={local ? false : undefined} className={"button" + (secondary ? " secondary" : "")} href={local ? href.slice(base.length) : href}>
       {children}
       <Icon name={icon} size={17} />
     </Anchor>
@@ -76,7 +76,7 @@ export function Layout({ title, children }) {
       </a>
       <header className="mast">
         <div className="wrap mast-inner">
-          <Link
+          <Link prefetch={false}
             className="brand"
             href="/"
             aria-label={siteName + ", beranda"}
@@ -87,7 +87,7 @@ export function Layout({ title, children }) {
           </Link>
           <nav aria-label="Menu utama">
             {[{ route: "/", name: "Beranda" }, ...sections].map((s) => (
-              <Link
+              <Link prefetch={false}
                 key={s.route}
                 aria-current={pathname === s.route ? "page" : pathname === "/tiket" && s.route === "/support" ? "location" : undefined}
                 href={s.route}
@@ -109,8 +109,8 @@ export function Layout({ title, children }) {
         <div className="wrap foot-inner">
           <span>{siteName}</span>
           <nav aria-label="Layanan portal">
-            <Link href="/support">Pusat dukungan</Link>
-            <Link href="/">Beranda portal</Link>
+            <Link prefetch={false} href="/support">Pusat dukungan</Link>
+            <Link prefetch={false} href="/">Beranda portal</Link>
           </nav>
         </div>
       </footer>
@@ -120,7 +120,7 @@ export function Layout({ title, children }) {
 export function Crumb({ name }) {
   return (
     <nav className="crumb" aria-label="Jejak halaman">
-      <Link href="/">Beranda</Link>
+      <Link prefetch={false} href="/">Beranda</Link>
       <span aria-hidden="true">/</span>
       <span aria-current="page">{name}</span>
     </nav>
