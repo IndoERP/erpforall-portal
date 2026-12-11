@@ -1,0 +1,9 @@
+node_modules/
+.next/
+out/
+public/assets/tickets.js
+.env*
+.DS_Store
+__pycache__/
+.pytest_cache/
+.venv/

@@ -1,0 +1,103 @@
+erpforall-tickets,
+[data-ticket-target] {
+  display: block;
+}
+erpforall-tickets [hidden] {
+  display: none;
+}
+
+.ticket-sr-only {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The exported list shell stays on screen until the first authenticated response. */
+.ticket-placeholder-toolbar,
+.ticket-placeholder-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.ticket-placeholder-toolbar {
+  min-block-size: 2.75rem;
+}
+.ticket-placeholder-filters { display: flex; gap: .75rem; margin-block: 1.15rem; }
+.ghost-search { inline-size: min(58%, 25rem); block-size: 2.5rem; }
+.ghost-filter { inline-size: min(27%, 9rem); block-size: 2.5rem; }
+.ticket-placeholder-copy {
+  display: grid;
+  flex: 1;
+  gap: .5rem;
+}
+.ticket-ghost {
+  display: block;
+  background: #e6ecf4;
+  border-radius: .25rem;
+}
+.ghost-heading { inline-size: 7.5rem; block-size: 1.5rem; }
+.ghost-action { inline-size: 6.5rem; block-size: 2.35rem; border-radius: .5rem; }
+.ghost-reference { inline-size: 4.2rem; block-size: .62rem; }
+.ghost-subject { inline-size: min(76%, 21rem); block-size: .95rem; }
+.ticket-list li:nth-child(2) .ghost-subject { inline-size: min(57%, 16rem); }
+.ticket-list li:nth-child(3) .ghost-subject { inline-size: min(66%, 18rem); }
+.ghost-badge { inline-size: 4.2rem; block-size: 1.5rem; border-radius: 1rem; background: #edf2f7; }
+
+.ticket-row-status {
+  display: inline-flex;
+  gap: .6rem;
+  align-items: center;
+}
+.ticket-inline-progress {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  font-size: .8rem;
+  font-weight: 550;
+  color: var(--brand);
+  white-space: nowrap;
+}
+.ticket-inline-progress::before,
+.ticket-working::before {
+  content: "";
+  inline-size: .8em;
+  block-size: .8em;
+  flex: none;
+  border: 2px solid currentColor;
+  border-inline-end-color: transparent;
+  border-radius: 50%;
+}
+.opening-ticket {
+  background-color: #f1f6fc;
+}
+#ticket-title:focus-visible,
+#ticket-create-title:focus-visible,
+#ticket-list-title:focus-visible,
+#ticket-access-title:focus-visible,
+.ticket-row:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: .25rem;
+}
+@media (max-width: 42rem) {
+  .ticket-row-status {
+    flex-direction: column;
+    align-items: flex-end;
+    gap: .2rem;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ticket-ghost { animation: ticket-pulse 1.6s .25s ease-in-out infinite alternate; }
+  .ticket-inline-progress::before,
+  .ticket-working::before { animation: ticket-rotate .85s linear infinite; }
+  .ticket-arrive, erpforall-tickets .support-workspace { animation: ticket-reveal .16s ease-out; }
+  @keyframes ticket-pulse { to { opacity: .48; } }
+  @keyframes ticket-rotate { to { transform: rotate(1turn); } }
+  @keyframes ticket-reveal { from { opacity: .72; transform: translateY(2px); } }
+}
+
+@media (scripting: none) {
+  erpforall-tickets .ticket-loading { display: none; }
+}

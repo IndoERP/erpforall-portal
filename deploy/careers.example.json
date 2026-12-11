@@ -1,0 +1,9 @@
+{
+  "origin": "https://erp.example.org",
+  "erp_endpoint": "https://erp.example.org",
+  "database": "contoh",
+  "company_id": 1,
+  "reader": "portal_careers",
+  "key_file": "/etc/erpforall-portal/applicant.key",
+  "state": "/var/lib/erpforall-portal"
+}

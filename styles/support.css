@@ -1,0 +1,29 @@
+.support-counts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0 0 1.6rem;
+  border-block: 1px solid var(--border);
+}
+.support-counts > div { display: flex; flex-direction: column-reverse; align-items: start; gap: .1rem; padding: .9rem .8rem; }
+.support-counts > div:first-child { padding-inline-start: 0; }
+.support-counts dt, .support-results { color: var(--muted); font-size: .875rem; }
+.support-counts dd { margin: 0; color: var(--brand); font-size: clamp(1.35rem, 2.2vw, 1.85rem); font-weight: 650; font-variant-numeric: tabular-nums; line-height: 1.15; }
+.support-filters { display: grid; grid-template-columns: minmax(12rem, 2fr) repeat(2, minmax(8.5rem, 1fr)); gap: .85rem; }
+.support-filters label { display: grid; gap: .3rem; font-size: .875rem; font-weight: 600; }
+.support-filters input, .support-filters select { width: 100%; min-width: 0; padding: .6rem .7rem; border: 1px solid var(--border); border-radius: .4rem; color: var(--ink); background-color: var(--white); font: inherit; font-weight: 400; }
+.support-results { margin: 1rem 0 .4rem; }
+.support-empty { padding: .75rem 0; }
+.support-files { padding: 0; margin: .55rem 0; list-style: none; }
+.support-files li { margin: .2rem 0; }
+.support-download { display: inline; overflow-wrap: anywhere; color: var(--brand); background: none; border: 0; padding: .2rem 0; text-decoration: underline; text-underline-offset: 3px; text-align: start; cursor: pointer; }
+.support-history nav { margin: .8rem 0; }
+.support-attachment-help { color: var(--muted); font-size: .85rem; font-weight: 400; }
+.support-workspace .ticket-row > span:first-child { min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 640px) {
+  .support-filters { grid-template-columns: 1fr 1fr; }
+  .support-filters label:first-child { grid-column: 1 / -1; }
+  .support-counts > div { padding-inline: .4rem; }
+}
+.support-scroll { overflow-x: auto; }
+.support-work { width: 100%; border-collapse: collapse; font-size: .92rem; text-align: start; }
+.support-work th, .support-work td { padding: .55rem .65rem; border-block-end: 1px solid var(--border); text-align: start; overflow-wrap: anywhere; }
