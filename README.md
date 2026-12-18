@@ -1,5 +1,7 @@
 # ERPForAll Portal
 
+[Situs resmi ERPForAll](https://erfora.org/id/) · [Aplikasi](https://erfora.org/id/#applications) · [Panduan integrasi portal](https://github.com/IndoERP/ERPForAll/tree/main/integrations/portal)
+
 Portal layanan pelanggan dan rekrutmen berbahasa Indonesia untuk organisasi yang menggunakan ERPForAll. Pelanggan bisa membuka tiket, mengirim lampiran, lalu membaca balasan agen dari percakapan yang sama. Pelamar bisa melihat posisi yang masih terbuka dan, setelah penerimaan lamaran diaktifkan, mengirim CV langsung ke tim HR.
 
 Next.js menghasilkan situs statis yang bisa dilayani Nginx. Ruang tiket menggunakan Svelte. ERP tetap menjadi sumber data dan pemilik sesi. Seluruh halaman memakai origin ERP yang sama. Browser tidak memerlukan API key.
